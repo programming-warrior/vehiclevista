@@ -6,6 +6,7 @@ import {
   vehicleDrafts,
   vehicleFavourites,
   vehicles,
+  users,
 } from "../../shared/schema";
 import { eq, lte, or, gte, and, sql, inArray, ilike } from "drizzle-orm";
 import RedisClientSingleton from "../utils/redis";
@@ -81,23 +82,38 @@ vehicleRouter.get("/", async (req, res) => {
     .from(vehicles)
     .where(conditions.length ? and(...conditions) : undefined);
     const dbResult = await db
-      .select()
+      .select({
+        vehicle: vehicles,
+        user: {
+          id: users.id,
+          username: users.username,
+          role: users.role,
+          businessName: users.businessName,
+        }
+      })
       .from(vehicles)
+      .leftJoin(users, eq(vehicles.sellerId, users.id))
       .where(conditions.length ? and(...conditions) : undefined)
       .orderBy(orderByClause)
       .limit(pageSize)
       .offset(offset);
+    
+    // Flatten the result to include user data at vehicle level
+    const flattenedDbResult = dbResult.map(({ vehicle, user }) => ({
+      ...vehicle,
+      user
+    }));
 
     let externalApiCallResult:any = [];
     
-    const result = [...dbResult];
+    const result = [...flattenedDbResult];
       
-    if (dbResult.length < pageSize ){
+    if (flattenedDbResult.length < pageSize ){
         const externalStartIdx = Math.max(0, (pageNum - 1) * pageSize - internalCount);
         const externalPage = Math.floor(externalStartIdx / 50 ) + 1;
         externalApiCallResult = await VehicleService.externalApiCall({ ...req.query, externalPage });
         console.log("externalStartIdx", externalStartIdx, "externalPage", externalPage, "externalApiCallResult.length", externalApiCallResult.length);
-        const neededFromExternal = Math.max(0, pageSize - dbResult.length);
+        const neededFromExternal = Math.max(0, pageSize - flattenedDbResult.length);
         const filteredExternalApiCallResult = externalApiCallResult.filter((v: any) => {
           //TODO
             return !result.find(r => r.registration_num === v.registration_num);
@@ -349,16 +365,27 @@ vehicleRouter.get("/:vehicleId", async (req, res) => {
     if(isNaN(parseInt(vehicleId))){
       return res.status(404).json({ error: "Vehicle not found" });
     }
-    const [vehicle] = await db
-      .select()
+    const result = await db
+      .select({
+        vehicle: vehicles,
+        user: {
+          id: users.id,
+          username: users.username,
+          role: users.role,
+          businessName: users.businessName,
+        }
+      })
       .from(vehicles)
+      .leftJoin(users, eq(vehicles.sellerId, users.id))
       .where(eq(vehicles.id, Number(vehicleId)))
       .limit(1);
 
-    if (!vehicle) {
+    if (!result || result.length === 0) {
       return res.status(404).json({ error: "Vehicle not found" });
     }
-    res.status(200).json(vehicle);
+
+    const { vehicle, user } = result[0];
+    res.status(200).json({ ...vehicle, user });
   } catch (err: any) {
     console.error("Error fetching vehicles:", err);
     res
