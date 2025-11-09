@@ -75,7 +75,7 @@ vehicle: Vehicle;
             alt={vehicle.title}
             className="object-cover w-full h-full absolute inset-0 group-hover:scale-105 transition-transform duration-500"
           />
-          <div className="absolute top-3 left-3">
+          <div className="absolute top-3 left-3 flex gap-2 flex-wrap">
             <Badge
               className={`${
                 conditionColors[
@@ -93,6 +93,21 @@ vehicle: Vehicle;
                 vehicle.condition
               }
             </Badge>
+            {(vehicle as any).user ? (
+              (vehicle as any).user.role === "trader" ? (
+                <Badge className="bg-blue-600 hover:bg-blue-700 border-none font-bold px-3 py-1 shadow-md">
+                  Trader
+                </Badge>
+              ) : (
+                <Badge className="bg-gray-100 text-gray-800 border-none font-bold px-3 py-1 shadow-md">
+                  Private
+                </Badge>
+              )
+            ) : (
+              <Badge className="bg-white/90 text-gray-700 border border-gray-300 font-bold px-3 py-1 shadow-md">
+                External
+              </Badge>
+            )}
           </div>
           <Button
             variant="ghost"

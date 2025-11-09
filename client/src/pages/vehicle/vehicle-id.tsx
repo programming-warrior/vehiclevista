@@ -424,9 +424,23 @@ export default function VehicleIdPage() {
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-center">
                 {/* Seller Info */}
                 <div className="space-y-2">
-                  <h3 className="text-lg sm:text-xl font-semibold text-gray-900">
-                    {seller?.username}
-                  </h3>
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <h3 className="text-lg sm:text-xl font-semibold text-gray-900">
+                      {seller?.username}
+                    </h3>
+                    {vehicle?.user ? (
+                      vehicle.user.role === "trader" ? (
+                        <Badge className="bg-blue-600 hover:bg-blue-700">Trader</Badge>
+                      ) : (
+                        <Badge variant="secondary">Private</Badge>
+                      )
+                    ) : (
+                      <Badge variant="outline">External Data</Badge>
+                    )}
+                  </div>
+                  {vehicle?.user?.businessName && vehicle.user.role === "trader" && (
+                    <p className="text-sm text-gray-600">{vehicle.user.businessName}</p>
+                  )}
                   <div className="flex items-center gap-2 text-gray-600 text-sm">
                     <CalendarDays size={16} className="flex-shrink-0" />
                     <span>Member since {seller?.createdAt}</span>
