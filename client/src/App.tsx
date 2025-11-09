@@ -22,7 +22,6 @@ import AdminSpareParts from "@/pages/admin/spare-parts";
 import AdminInventory from "@/pages/admin/inventory";
 import AdminOffers from "@/pages/admin/offers";
 import AdminPricing from "@/pages/admin/pricing";
-import Classified from "@/pages/classified";
 import TraderDashboard from "@/pages/trader/dashboard";
 import TraderBulkUpload from "@/pages/trader/bulk-upload";
 import TraderPackages from "@/pages/trader/packages";
@@ -206,7 +205,6 @@ export default function App() {
             <Route path="/" component={Home} />
             <Route path="/login" component={Login} />
             <Route path="/register" component={Register} />
-            {/* <Route path="/classified" component={Classified} /> */}
             <Route path="/classified" component={VehiclePage} />
             <Route path="/vehicle/:id" component={VehicleIdPage} />
             <Route path="/vehicle/edit/:id" component={VehicleEditPage} />
