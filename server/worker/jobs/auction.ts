@@ -43,12 +43,12 @@ const auctionWorker = new Worker(
         const auctionRows: any = await db
           .select()
           .from(auctions)
-          .where(eq(auctions.id, auctionId));
+          .where(and(eq(auctions.id, auctionId),eq(auctions.status, "UPCOMING")));
         const auction: any = auctionRows[0];
         console.log("Found auction:", auction);
 
         if (!auction) {
-          console.error(`Auction with ID ${auctionId} not found`);
+          console.error(`Auction with ID ${auctionId} not found or not in UPCOMING status`);
           return;
         }
         if (auction.status !== "UPCOMING") {
@@ -58,7 +58,12 @@ const auctionWorker = new Worker(
         await db
           .update(auctions)
           .set({ status: "RUNNING" })
-          .where(eq(auctions.id, auctionId));
+          .where(
+            and(
+              eq(auctions.id, auctionId),
+              eq(auctions.status, "UPCOMING")
+            )
+        );
         console.log(`Updated auction ${auctionId} status to RUNNING`);
 
         startCountdown(auctionId, endTime);
@@ -155,6 +160,16 @@ auctionWorker.on("active", (job) => {
 });
 
 function startCountdown(auctionId: string, endTime: string) {
+  //if there's an existing interval, clear it first
+  if (auctionCountdownIntervals.has(auctionId)) {
+    const prevInterval = auctionCountdownIntervals.get(auctionId);
+    if (prevInterval) {
+      clearInterval(prevInterval);
+      console.log(
+        `Cleared existing countdown interval for auction ${auctionId}`
+      );
+    }
+  }
   console.log(`Starting countdown for auction ${auctionId} until ${endTime}`);
   const interval = setInterval(async () => {
     const now = new Date();
@@ -173,7 +188,16 @@ function startCountdown(auctionId: string, endTime: string) {
       try {
         const job: any = await auctionQueue.add("endAuction", {
           auctionId: auctionId,
-        });
+        },
+        {
+          jobId: `auction-end:${auctionId}`,
+          attempts: 3,
+          backoff: {
+            type: "exponential",
+            delay: 1000,
+          },
+        }
+      );
         console.log(`End auction job added to queue with ID: ${job.id}`);
       } catch (error: any) {
         console.error("Failed to add endAuction job to queue:", error);

@@ -25,10 +25,7 @@ const paymentWorker = new Worker(
     console.log(job.data);
     if (job.name === "processPackagePayment") {
       const { userId, draftId, paymentIntentId, packageId } = job.data;
-      console.log(userId);
-      console.log(draftId);
-      console.log(paymentIntentId);
-      console.log(packageId);
+
       try {
         const session = await db
           .select()
@@ -279,6 +276,7 @@ const paymentWorker = new Worker(
               endTime,
             },
             {
+              jobId: `auction-start:${auctionId}`,
               delay,
               attempts: 3,
               backoff: {

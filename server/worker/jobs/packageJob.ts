@@ -46,7 +46,7 @@ const packageJob = new Worker(
             .where(
               and(
                 eq(userListingPackages.id, userPackageListingId),
-                eq(userListingPackages.is_active, true)
+                eq(userListingPackages.is_active, true)   //maintains data integrity (concurrency control)
               )
             );
           await tx
@@ -79,6 +79,8 @@ const packageJob = new Worker(
               eq(userListingPackages.is_active, true)
             )
           );
+
+          //auction would be ended by the auction worker based on end time, so no need to update status here
       }
     }
   },
