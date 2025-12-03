@@ -140,12 +140,16 @@ export const auctionFavourites = pgTable("auction_favourites", {
   createdAt: timestamp("created_at").defaultNow()
 });
 
+export const paymentTypes = ["PACKAGE", "BID", "RAFFLE"] as const;
+export const paymentTypesEnum = pgEnum("payment_types", paymentTypes);
+
 export const paymentSession = pgTable("payment_session", {
   id: serial("id").primaryKey(),
   userId: integer("user_id").notNull(),
   packageId: integer("package_id").references(() => packages.id),
   draftId: integer("draft_id"),
   listingId: integer("listing_id"),
+  paymentType: paymentTypesEnum("payment_type").default("PACKAGE"),
   amount: real("amount").notNull(),
   currency: text("currency").notNull().default("gbp"),
   status: text("status").notNull().default("PENDING"), // PENDING, SUCCEEDED

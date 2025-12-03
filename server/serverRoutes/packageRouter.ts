@@ -194,6 +194,7 @@ packageRouter.post("/select", verifyToken, async (req, res) => {
         currency: CURRENCY,
         status: "PENDING",
         paymentIntentId: paymentIntent.id,
+        paymentType: "PACKAGE",
         createdAt: new Date(),
         updatedAt: new Date(),
         expiresAt: new Date(Date.now() + 30 * 60 * 1000),
