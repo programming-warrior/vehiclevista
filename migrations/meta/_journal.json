@@ -29,6 +29,13 @@
       "when": 1761657215878,
       "tag": "0003_brown_ghost_rider",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1764772262456,
+      "tag": "0004_slippery_electro",
+      "breakpoints": true
     }
   ]
 }

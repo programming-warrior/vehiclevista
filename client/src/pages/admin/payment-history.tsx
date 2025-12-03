@@ -60,6 +60,48 @@ const formatCurrency = (amount: number, currency: string) => {
   }).format(amount / 100);
 };
 
+// Helper to format payment purpose
+const getPaymentPurpose = (payment: any) => {
+  const paymentType = payment.paymentType || "PACKAGE";
+  
+  // Handle BID payment type
+  if (paymentType === "BID") {
+    return { 
+      text: "Auction Bid", 
+      subtext: payment.listingId ? `Auction #${payment.listingId}` : "Bid Payment",
+      badge: "default",
+      icon: "🔨"
+    };
+  }
+  
+  // Handle RAFFLE payment type
+  if (paymentType === "RAFFLE") {
+    return { 
+      text: "Raffle Ticket", 
+      subtext: payment.listingId ? `Raffle #${payment.listingId}` : "Raffle Purchase",
+      badge: "default",
+      icon: "🎟️"
+    };
+  }
+  
+  // Handle PACKAGE payment type
+  if (paymentType === "PACKAGE") {
+    return { 
+      text: "Package Purchase", 
+      subtext: payment.listingId ? `Listing #${payment.listingId}` : "Package",
+      badge: "secondary",
+      icon: "📦"
+    };
+  }
+  
+  return { 
+    text: "Other Payment", 
+    subtext: payment.listingId ? `Listing #${payment.listingId}` : undefined,
+    badge: "outline",
+    icon: "💳"
+  };
+};
+
 export default function AdminPaymentHistory() {
   const [paymentHistory, setPaymentHistory] = useState<any[]>([]);
   const [searchQuery, setSearchQuery] = useState("");
@@ -274,6 +316,9 @@ export default function AdminPaymentHistory() {
                         User
                       </th>
                       <th className="px-4 py-3 text-left font-medium text-blue-700">
+                        Payment For
+                      </th>
+                      <th className="px-4 py-3 text-left font-medium text-blue-700">
                         Amount
                       </th>
                       <th className="px-4 py-3 text-left font-medium text-blue-700">
@@ -285,9 +330,6 @@ export default function AdminPaymentHistory() {
                       <th className="px-4 py-3 text-left font-medium text-blue-700">
                         Date
                       </th>
-                      {/* <th className="px-4 py-3 text-right font-medium text-blue-700">
-                        Actions
-                      </th> */}
                     </tr>
                   </thead>
                   <tbody>
@@ -310,6 +352,26 @@ export default function AdminPaymentHistory() {
                               {payment.email}
                             </span>
                           </div>
+                        </td>
+                        <td className="px-4 py-4">
+                          {(() => {
+                            const purpose = getPaymentPurpose(payment);
+                            return (
+                              <div className="flex items-center gap-2">
+                                <span className="text-lg">{purpose.icon}</span>
+                                <div className="flex flex-col">
+                                  <span className="font-medium text-slate-800">
+                                    {purpose.text}
+                                  </span>
+                                  {purpose.subtext && (
+                                    <span className="text-xs text-slate-500">
+                                      {purpose.subtext}
+                                    </span>
+                                  )}
+                                </div>
+                              </div>
+                            );
+                          })()}
                         </td>
                         <td className="px-4 py-4 font-mono text-slate-700">
                           {formatCurrency(payment.amount, payment.currency)}

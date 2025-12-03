@@ -143,6 +143,8 @@ raffleRouter.post("/purchase-ticket", verifyToken, async (req, res) => {
       currency: CURRENCY,
       status: "PENDING",
       paymentIntentId: paymentIntent.id,
+      paymentType: "RAFFLE",
+      listingId: result[0].id,
       createdAt: new Date(),
       updatedAt: new Date(),
       expiresAt: new Date(Date.now() + 30 * 60 * 1000), // 30 minutes

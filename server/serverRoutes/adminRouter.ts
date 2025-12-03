@@ -1601,6 +1601,8 @@ adminRouter.get("/payment-history", verifyToken, async (req, res) => {
       email: users.email,
       userId: users.id,
       createdAt: paymentSession.createdAt,
+      listingId: paymentSession.listingId,
+      paymentType: paymentSession.paymentType,
     })
     .from(paymentSession)
     .leftJoin(users, eq(users.id, paymentSession.userId));

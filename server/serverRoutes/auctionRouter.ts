@@ -432,6 +432,8 @@ auctionRouter.post(
           currency: CURRENCY,
           status: "PENDING",
           paymentIntentId: paymentIntent.id,
+          paymentType: "BID",
+          listingId: auctionId,
           createdAt: new Date(),
           updatedAt: new Date(),
           expiresAt: new Date(Date.now() + 30 * 60 * 1000),
